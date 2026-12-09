@@ -143,14 +143,14 @@ function liga(cv){
   });
   if (cv.dataset.dedo){
     let ult = null, fila = [], raf = 0;
-    const pinc = () => { const f = cv.closest(".folha"); return {cor: f.dataset.cor || "#e85a7a", nome: f.dataset.pincel || "marker"} };
+    const pinc = () => { const f = cv.closest(".folha"); return {cor: f.dataset.cor || cv.dataset.cor || "#e85a7a", nome: f.dataset.pincel || cv.dataset.pincel || "marker"} };
     const desenha = () => {
       raf = 0; if (!ult || !fila.length) return;
       const {cor, nome} = pinc(), pts = [ult];
       fila.forEach(p => { const q = pts[pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 3) pts.push(p) });   /* ignora o dedo parado */
       fila = []; if (pts.length < 2) return;
       ult = pts[pts.length - 1];
-      passo(() => traco(nome, cor, nome === "marker" ? 2 : 1.3, () => brush.spline(pts, .4))); copia(cv);
+      passo(() => traco(nome, cor, nome === "marker" ? 2 : nome === "crayon" ? 2.6 : 1.3, () => brush.spline(pts, .4))); copia(cv);
     };
     cv.addEventListener("pointerdown", ev => {
       if (cv.dataset.pintada !== "1") return;
@@ -183,7 +183,7 @@ ACOES.galopeSom = el => { for (let k = 0; k < 12; k++) tom(k % 3 === 2 ? 110 : 1
 
 /* ---------- páginas ---------- */
 const tela$ = (cena, extra = "") => peca(`<canvas class="pintura" width="${W}" height="${H}" data-cena="${cena}" ${extra}></canvas>`, {x: 0, y: 0, w: 100, e: "fade", t: 0, z: 1, c: "pintura-peca", s: "height:100%"});
-const P = (cena, ps, o = {}) => ({tema: "pincel", cena: tela$(cena, o.dedo ? 'data-dedo="1"' : "") + (o.extra || ""), texto: ps.map(p => p.startsWith("<") ? p : `<p>${p}</p>`).join(""), layout: o.layout || "", final: o.final});
+const P = (cena, ps, o = {}) => ({tema: "pincel", cena: tela$(cena, (o.dedo ? 'data-dedo="1"' : "") + (o.cor ? ` data-cor="${o.cor}" data-pincel="${o.pincel || "marker"}"` : "")) + (o.extra || ""), texto: ps.map(p => p.startsWith("<") ? p : `<p>${p}</p>`).join(""), layout: o.layout || "", final: o.final});
 const dica = t => `<div class="dica-toque">🖌️ ${t}</div>`;
 
 const C1 = {id: "cavalo1", curto: "Shasta foge de casa", mini: peca(`<span class="bicho">🐴</span>`, {x: 0, y: 0, w: 100, e: "fade", c: "emoji"}),
@@ -201,8 +201,10 @@ const C1 = {id: "cavalo1", curto: "Shasta foge de casa", mini: peca(`<span class
   P("narnia", ["— Mas eu posso falar! — disse o cavalo, baixinho. — Meu nome é <b>Bri</b>. Eu sou um cavalo falante de <b>Nárnia</b>!", "Quando era um potrinho, ele tinha sido roubado e trazido para a Calormânia. E sonhava em voltar para casa: para os vales verdes, os rios e as montanhas de Nárnia.", dica("pinte Nárnia com o dedo: escolha uma cor e desenhe")],
     {dedo: true, extra: peca(`<div class="paleta">${[["#2f8a3a", "marker"], ["#f2c94a", "marker"], ["#e85a7a", "marker"], ["#4a90c8", "marker"], ["#8a5ab0", "marker"]].map(([c, p], i) => `<button data-cor="${c}" data-pincel="${p}" class="${i === 2 ? "on" : ""}" style="background:${c}"></button>`).join("")}</div>`, {x: 2, y: 88, w: 60, e: "zoom", t: .2, z: 7, a: "paleta", c: "paleta-peca"})}),
   P("noite", ["— Vamos fugir juntos, hoje mesmo! — disse Bri. — Para o norte. Para Nárnia!", "Mas o Shasta nunca tinha andado a cavalo. Caiu uma vez, caiu duas vezes, caiu três vezes... e Bri, com paciência, ensinou tudo.", dica("toque no alto da pintura para acender estrelas")]),
-  P("galope", ["E, debaixo da lua, o menino e o cavalo saíram galopando pela praia, rumo ao norte.", "<p><b>— Nárnia e o Norte!</b> — relinchou Bri.</p>", `<div class="continua">Continua no capítulo 2... (em breve)</div>`, botoesFim("")],
+  P("galope", ["E, debaixo da lua, o menino e o cavalo saíram galopando pela praia, rumo ao norte.", "<p><b>— Nárnia e o Norte!</b> — relinchou Bri.</p>", `<div class="continua">Continua no próximo capítulo...</div>`, botoesFim("cavalo2")],
     {final: true, extra: peca("", {x: 10, y: 40, w: 80, e: "fade", t: .2, z: 6, a: "galopeSom", s: "height:50%"})}),
 ]};
 N.capitulo(C1, "cavalo");
+/* o mesmo motor de pintura para os outros capítulos do livro 3 */
+window.NarniaPincel = {CENAS, P, dica, aquarela, solido, traco, hachura, gaivota, estrela, NOTAS};
 })();

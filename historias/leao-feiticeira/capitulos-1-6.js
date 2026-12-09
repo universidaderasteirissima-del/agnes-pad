@@ -13,7 +13,7 @@ const im = (src, o) => peca(`<img src="${DIR2}${src}.webp" alt="" draggable="fal
 const im1 = N.img;   /* imagens do livro 1: jadis, aslam, aslam-rosto, bosque... */
 const P = (tema, cena, ps, extra = {}) => Object.assign({tema, cena, texto: ps.map(p => p.startsWith("<") ? p : `<p>${p}</p>`).join("")}, extra);
 const capa = (n, nome, resumo, cena, tema = "noite") => P(tema, cena, [`<div class="sobre">As Crônicas de Nárnia · Livro 2</div><h1 class="h1-longo">O Leão, a Feiticeira e o Guarda-Roupa</h1><div class="cap">Capítulo ${n} · ${nome}</div>`, ...resumo, `<div class="dica">role devagarinho para baixo ↓</div>`], {layout: "capa"});
-const fim = (ps, prox, extra) => [...ps, `<div class="continua">${extra || "Continua no próximo capítulo..."}</div>`, botoesFim(prox)];
+const fim = (ps, prox, extra) => [...ps, `<div class="continua">${extra || "Continua no próximo capítulo..."}</div>`, botoesFim(prox, prox && prox.startsWith("cavalo") ? "Livro 3" : "")];
 const dica = txt => `<div class="dica-toque">✨ ${txt}</div>`;
 const fala = (txt, o) => tag(txt, Object.assign({e: "zoom", z: 6}, o, {c: "fala " + (o.c || "")}));
 const placa = (txt, o) => tag(txt, Object.assign({e: "cair", z: 5}, o, {c: "placa " + (o.c || "")}));

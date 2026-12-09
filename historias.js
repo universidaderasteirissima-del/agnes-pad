@@ -813,6 +813,28 @@ const css = `
 @keyframes pula-leao{50%{transform:translateY(-8%) rotate(-3deg)}}
 #livro .vencido img{filter:grayscale(.6) opacity(.6); transform:rotate(10deg)}
 
+/* livro 3: pintado ao vivo com pincel (p5.brush) */
+#livro .t-pincel{background:#f6efe0 url(${DIR}papel.jpg); background-blend-mode:multiply; background-size:340px}
+#livro .t-pincel .cena{left:0; top:0; width:62%; height:100%}
+#livro .t-pincel .texto{color:#2b2118}
+#livro .t-pincel h1{color:#6a2a14; text-shadow:none}
+#livro .t-pincel .cap{color:#5a3a22; border-color:#8a5a2a66}
+#livro .t-pincel .dica{color:#8a6a4a}
+#livro .t-pincel .continua{color:#8a3a1a}
+#livro .pintura-peca{pointer-events:auto}
+#livro canvas.pintura{display:block; width:100%; height:100%; object-fit:cover; -webkit-mask-image:linear-gradient(90deg, #000 88%, transparent); mask-image:linear-gradient(90deg, #000 88%, transparent)}
+#livro canvas.pintura[data-dedo]{touch-action:none; cursor:crosshair}
+#livro .sem-pincel::after{content:"(este aparelho não consegue mostrar a pintura)"; position:absolute; left:10%; top:45%; font-style:italic; color:#8a6a4a}
+#livro .legenda-pincel:not(.vem){visibility:hidden}
+#livro .paleta{display:flex; gap:calc(var(--u)*1); background:rgba(246,239,224,.85); padding:calc(var(--u)*.6) calc(var(--u)*1); border-radius:99px; box-shadow:0 3px 10px rgba(0,0,0,.2); width:max-content}
+#livro .paleta button{width:calc(var(--u)*3.6); height:calc(var(--u)*3.6); border-radius:50%; border:3px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.3); cursor:pointer}
+#livro .paleta button.on{outline:3px solid #6a2a14; transform:scale(1.15)}
+#livro .bri-zona{position:absolute}
+#livro .fala-bri{position:absolute; left:0; top:0; background:#fff; color:#3a2a1a; font-family:"IM Fell English", serif; font-style:italic; font-size:calc(var(--u)*1.9);
+  padding:.3em .9em; border-radius:1em; box-shadow:0 3px 8px rgba(0,0,0,.3); white-space:nowrap}
+#livro .fala-bri:not(.vem){visibility:hidden}
+@media (orientation:portrait){ #livro .t-pincel .cena{left:0; top:0; width:100%; height:58%} #livro canvas.pintura{-webkit-mask-image:linear-gradient(#000 88%, transparent); mask-image:linear-gradient(#000 88%, transparent)} }
+
 /* capa: texto à direita, sobre o céu */
 #livro .capa .texto{width:34%}
 
@@ -929,6 +951,7 @@ function quadro(){
     for (const it of pecas[i]) poe(it, it.e === "sumir" ? cl((lendo - it.t)/(.85 - it.t)) : cl((ent - it.t*.55)/.45), par);
   }
   if (atual !== ultimaPag){
+    window.dispatchEvent(new CustomEvent("narnia:folha", {detail: {folha: folhas$[atual], proxima: folhas$[atual + 1] || null, i: atual}}));
     if (ultimaPag >= 0) farfalha();
     ultimaPag = atual;
     L.querySelectorAll(".pag i").forEach((d, k) => d.classList.toggle("on", k === atual));
@@ -1000,7 +1023,9 @@ const MINI = {sobrinho1: svg("0 0 100 100", anel("#f2c230", "#a97a10", "m1"), {x
 const LIVROS = [
   {id: "sobrinho", n: 1, titulo: "O Sobrinho do Mago", cor: "#5a1f2a", caps: HISTORIAS, emblema: anel("#f2c230", "#a97a10", "lv1")},
   {id: "leao", n: 2, titulo: "O Leão, a Feiticeira e o Guarda-Roupa", cor: "#1f3a5a", caps: [],
-   emblema: `<rect x="46" y="20" width="8" height="70" fill="#d9b25a"/><path d="M36 20 h28 l-6 -14 h-16Z" fill="#d9b25a"/><circle cx="50" cy="12" r="6" fill="#ffe08a"/>${[[20, 30], [78, 44], [28, 70], [72, 80], [50, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join("")}`}
+   emblema: `<rect x="46" y="20" width="8" height="70" fill="#d9b25a"/><path d="M36 20 h28 l-6 -14 h-16Z" fill="#d9b25a"/><circle cx="50" cy="12" r="6" fill="#ffe08a"/>${[[20, 30], [78, 44], [28, 70], [72, 80], [50, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join("")}`},
+  {id: "cavalo", n: 3, titulo: "O Cavalo e seu Menino", cor: "#8a4a1a", caps: [],
+   emblema: `<path d="M30 90 Q28 60 40 44 Q44 26 58 14 L62 4 L66 14 Q80 22 84 40 L78 44 Q70 36 64 40 Q60 56 66 90Z" fill="#f2c94a"/><circle cx="66" cy="24" r="3" fill="#8a4a1a"/><path d="M44 30 q-10 10 -12 26 M48 22 q-12 8 -14 20" stroke="#ffe08a" stroke-width="3" fill="none"/>`}
 ];
 const lido = id => { try{ return localStorage.getItem("agnespad:lido:" + id) }catch(e){ return null } };
 const onde = id => { try{ return +localStorage.getItem("agnespad:historia:" + id) || 0 }catch(e){ return 0 } };

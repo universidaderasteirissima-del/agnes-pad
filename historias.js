@@ -883,7 +883,11 @@ function monta(h){
   L.querySelector(".pag").innerHTML = h.paginas.map(() => "<i></i>").join("");
   const fim = folhas$[N - 1];
   fim.querySelector(".fim").onclick = () => sumario();
-  const px = fim.querySelector(".prox"); if (px) px.onclick = () => abreHistoria(px.dataset.prox);
+  const px = fim.querySelector(".prox");
+  if (px){
+    const existe = LIVROS.some(b => b.caps && b.caps.some(c => c.id === px.dataset.prox));
+    if (existe) px.onclick = () => abreHistoria(px.dataset.prox); else px.remove();      /* o próximo capítulo ainda não saiu */
+  }
   folhas$.forEach(fo => fo.querySelectorAll("[data-acao]").forEach(el => el.addEventListener("pointerdown", e => {
     const fn = ACOES[el.dataset.acao]; if (!fn) return;
     e.stopPropagation(); el.classList.add("tocado"); fn(el, e, fo);

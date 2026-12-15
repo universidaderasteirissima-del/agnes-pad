@@ -102,8 +102,10 @@ const C3 = {id: "cavalo3", curto: "Os portões de Tashbaan", mini: peca(`<span c
   P("c3porto", ["Só havia um problema: no caminho para o norte ficava <b>Tashbaan</b>, a capital da Calormânia.", "Uma cidade enorme, num morro cheio de palácios e jardins, com milhares de pessoas, soldados e o próprio rei, o Tisroc."]),
   P("c3bazar", ["Para ninguém reconhecer os cavalos bonitos e a menina rica, eles se disfarçaram: Shasta e Aravis vestiram trapos, e os cavalos foram sujos de lama, para parecerem cavalos de carga.", dica("pinte lama nos cavalos com o dedo")], {dedo: true, cor: "#3e2a16", pincel: "crayon"}),
   P("c3luzes", ["E combinaram: se eles se separassem na cidade, iriam se encontrar do outro lado, nos <b>túmulos dos reis antigos</b>, à beira do deserto.", "Ao anoitecer, as luzes de Tashbaan se acenderam, uma por uma...", dica("toque na cidade para acender as luzes")]),
-  P("c3mercado", fim(["De manhã, eles atravessaram a grande ponte e entraram pelos portões de Tashbaan, no meio de uma multidão: vendedores, camelos, carroças, soldados...", "E foi bem ali, no meio daquela confusão, que uma coisa muito inesperada aconteceu com o Shasta."], "", "Continua no capítulo 4... (em breve)")),
+  P("c3mercado", fim(["De manhã, eles atravessaram a grande ponte e entraram pelos portões de Tashbaan, no meio de uma multidão: vendedores, camelos, carroças, soldados...", "E foi bem ali, no meio daquela confusão, que uma coisa muito inesperada aconteceu com o Shasta."], "cavalo4")),
 ]};
 
 N.capitulo(C2, "cavalo"); N.capitulo(C3, "cavalo");
+/* ajudantes para os próximos capítulos */
+Object.assign(Z, {fundo, falaZona, capa, fim, olhos, janela, rugido});
 })();

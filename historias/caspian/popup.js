@@ -26,7 +26,7 @@ const css = `
 #popup .pp-palco{position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden}
 #popup .pp-livro{position:absolute; left:50%; transform-style:preserve-3d}
 #popup .pp-livro *{transform-style:preserve-3d}
-#popup .pp-capa-livro{position:absolute; inset:-2.2% -1.6%; background:${P.verde}; border:calc(var(--u)*.5) solid ${P.tinta}; border-radius:calc(var(--u)*1.2); transform:translateZ(-4px);
+#popup .pp-capa-livro{position:absolute; inset:-2.2% -1.6%; background:var(--capa,${P.verde}); border:calc(var(--u)*.5) solid ${P.tinta}; border-radius:calc(var(--u)*1.2); transform:translateZ(-4px);
   box-shadow:0 calc(var(--u)*1.2) 0 ${P.tinta}}
 #popup .pp-pag{position:absolute; top:0; bottom:0; width:50%; background:${P.papel}; border:calc(var(--u)*.35) solid ${P.tinta}}
 #popup .pp-pag.e{left:0; border-radius:calc(var(--u)*1) 0 0 calc(var(--u)*1); background:linear-gradient(90deg, ${P.papel} 86%, #e2d2b0)}
@@ -41,6 +41,12 @@ const css = `
 #popup .pp-peca svg{display:block; width:100%; height:auto; overflow:visible}
 #popup .pp-peca.move{pointer-events:auto; touch-action:none; cursor:grab}
 #popup .pp-peca.move.pega{cursor:grabbing}
+#popup .pp-peca.toca{pointer-events:auto; touch-action:none; cursor:pointer}
+#popup .pp-fala{position:absolute; z-index:6; pointer-events:none; max-width:min(70vw, 520px); background:${P.papel}; border:4px solid ${P.tinta}; border-radius:22px; padding:10px 18px;
+  font-family:"Patrick Hand", cursive; font-size:clamp(20px, 2.6vw, 30px); line-height:1.15; color:${P.tinta}; box-shadow:5px 5px 0 ${P.tinta}; transform:translate(-50%,-100%);
+  animation:ppFala 3.2s ease-out forwards}
+#popup .pp-fala::after{content:""; position:absolute; left:50%; bottom:-16px; width:22px; height:22px; background:${P.papel}; border-right:4px solid ${P.tinta}; border-bottom:4px solid ${P.tinta}; transform:translateX(-50%) rotate(45deg)}
+@keyframes ppFala{0%{transform:translate(-50%,-80%) scale(.3); opacity:0} 10%{transform:translate(-50%,-105%) scale(1.06); opacity:1} 16%{transform:translate(-50%,-100%) scale(1)} 85%{opacity:1} 100%{transform:translate(-50%,-112%); opacity:0}}
 #popup .pp-sombra{position:absolute; left:0; top:0; transform-origin:50% 100%; background:${P.tinta}; border-radius:50% 50% 40% 40%; pointer-events:none}
 #popup .pp-txt{background:${P.papel}; border:calc(var(--u)*.4) solid ${P.tinta}; border-radius:calc(var(--u)*1.6) calc(var(--u)*.4) calc(var(--u)*1.4) calc(var(--u)*.5);
   padding:calc(var(--u)*1.3) calc(var(--u)*1.8); font-size:calc(var(--u)*2.45); line-height:1.25; box-shadow:calc(var(--u)*.7) calc(var(--u)*.7) 0 ${P.tinta}; text-align:left}
@@ -104,6 +110,13 @@ function cria(){
   /* a roda do mouse em cima de uma peça arrastável também rola o livro */
   R.addEventListener("wheel", e => { if (!rolo.contains(e.target)){ rolo.scrollTop += e.deltaY; e.preventDefault() } }, {passive: false});
   R.querySelector(".pp-x").onclick = fecha;
+  /* botões do fim do capítulo */
+  R.addEventListener("click", e => {
+    const f = e.target.closest("[data-fim]"), px = e.target.closest("[data-prox]");
+    if (!f && !px) return;
+    try { localStorage.setItem("agnespad:lido:" + cap.id, "1"); localStorage.setItem("agnespad:historia:" + cap.id, "0") } catch(_){}
+    if (px && window.abreHistoria) window.abreHistoria(px.dataset.prox); else fecha();
+  });
   addEventListener("resize", () => { if (R.classList.contains("on")) medida() });
   R.addEventListener("pointermove", movendo); R.addEventListener("pointerup", soltou); R.addEventListener("pointercancel", soltou);
 }
@@ -125,7 +138,7 @@ function montaPeca(c, d){
   const p = d, PAD = {x: 0, z: 50, w: 20, in: .1, out: .9, d: .14, ang: 1, lift: 0, ox: 0, oz: 0, s: semente++};   /* a própria definição vira a peça (listas da cena continuam valendo) */
   for (const k in PAD) if (p[k] === undefined) p[k] = PAD[k];
   const pe = document.createElement("div"); pe.className = "pp-pe";
-  const el = document.createElement("div"); el.className = "pp-peca" + (p.move ? " move" : "") + (p.classe ? " " + p.classe : "");
+  const el = document.createElement("div"); el.className = "pp-peca" + (p.move ? " move" : p.toque ? " toca" : "") + (p.classe ? " " + p.classe : "");
   if (p.svg) el.innerHTML = p.svg;
   else if (p.txt) el.innerHTML = `<div class="pp-txt">${p.txt}</div>`;
   else if (p.titulo) el.innerHTML = `<div class="pp-titulo">${p.titulo}</div>`;
@@ -135,7 +148,7 @@ function montaPeca(c, d){
   if (p.sombra){ p.sb = document.createElement("div"); p.sb.className = "pp-sombra"; pe.appendChild(p.sb) }
   pe.appendChild(el); c.el.appendChild(pe);
   p.pe = pe; p.el = el; p.cena = c;
-  if (p.move) el.addEventListener("pointerdown", e => pegou(e, p));
+  if (p.move || p.toque) el.addEventListener("pointerdown", e => pegou(e, p));
   return p;
 }
 function dimensiona(p){
@@ -226,11 +239,12 @@ function pegou(e, p){
   const a0 = pos(p.ox, p.oz), ax = pos(p.ox + 10, p.oz), az = pos(p.ox, p.oz + 10); pos(p.ox, p.oz);
   const m = [(ax[0] - a0[0])/10, (az[0] - a0[0])/10, (ax[1] - a0[1])/10, (az[1] - a0[1])/10], det = m[0]*m[3] - m[1]*m[2];
   arrasto = {p, id: e.pointerId, x: e.clientX, y: e.clientY, ox: p.ox, oz: p.oz, m, det: Math.abs(det) > 1e-6 ? det : 1};
+  if (!p.move) return;
   p.el.classList.add("pega"); tom(520, .08, "triangle", .05); sopro(.1, 3000, .025);
   if (p.pega) p.pega(p);
 }
 function movendo(e){
-  if (!arrasto || e.pointerId !== arrasto.id) return;
+  if (!arrasto || e.pointerId !== arrasto.id || !arrasto.p.move) return;
   const p = arrasto.p, {m, det} = arrasto, dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
   p.ox = arrasto.ox + (m[3]*dx - m[1]*dy)/det;
   p.oz = arrasto.oz + (-m[2]*dx + m[0]*dy)/det;
@@ -239,7 +253,9 @@ function movendo(e){
 }
 function soltou(e){
   if (!arrasto || e.pointerId !== arrasto.id) return;
-  const p = arrasto.p; arrasto = null; p.el.classList.remove("pega");
+  const p = arrasto.p, andou = Math.hypot(e.clientX - arrasto.x, e.clientY - arrasto.y); arrasto = null; p.el.classList.remove("pega");
+  if (andou < 10 && p.toque){ p.toque(p, e); return }          /* foi só um toque */
+  if (!p.move) return;
   tom(330, .12, "triangle", .05); tambor();
   if (p.solta) p.solta(p, e);
 }
@@ -249,13 +265,22 @@ function perto(p, lista, raio = 9){ let m = null, md = raio; for (const q of lis
 /* a peça foi solta em cima de quem? (na tela, com uma folguinha) */
 function sobre(e, lista, folga = 30){ for (const q of lista){ const r = q.el.getBoundingClientRect();
   if (e.clientX > r.left - folga && e.clientX < r.right + folga && e.clientY > r.top - folga*2 && e.clientY < r.bottom + folga) return q } return null }
+let falaAtual = null;
+function fala(txt, e, som){ if (falaAtual) falaAtual.remove(); const o = document.createElement("div"); o.className = "pp-fala"; o.innerHTML = txt;
+  const x = e ? e.clientX : innerWidth/2, y = (e ? e.clientY : innerHeight/2) - 24;
+  o.style.left = Math.max(170, Math.min(innerWidth - 170, x)) + "px"; o.style.top = Math.max(120, y) + "px"; R.appendChild(o); falaAtual = o; setTimeout(() => o.remove(), 3300);
+  if (som !== false){ tom(440 + Math.random()*80, .1, "triangle", .04); tom(560 + Math.random()*80, .12, "triangle", .03, .08) } }
+/* uma lista de falas que vai passando a cada toque */
+const falas = (lista, som) => (p, e) => { const n = (p.nfala || 0) % lista.length; p.nfala = n + 1; fala(lista[n], e, typeof som === "function" ? false : som); if (typeof som === "function") som(n) };
 function onomatopeia(txt, e){ const o = document.createElement("div"); o.className = "pp-onoma"; o.textContent = txt;
   o.style.left = (e ? e.clientX : innerWidth/2) + "px"; o.style.top = (e ? e.clientY : innerHeight/2) + "px"; R.appendChild(o); setTimeout(() => o.remove(), 1100) }
 
 /* ---------- abrir / fechar ---------- */
 function guarda(k){ try { localStorage.setItem("agnespad:historia:" + cap.id, k); if (k === cenas.length - 1) localStorage.setItem("agnespad:lido:" + cap.id, "1") } catch(e){} }
-function abre(h){
+let livroAtual = "caspian";
+function abre(h, idLivro, cor){
   fontes(); if (!R) cria();
+  livroAtual = idLivro || livroAtual; R.style.setProperty("--capa", cor || P.verde);
   if (cap !== h){
     cap = h; cenas.forEach(c => c.el.remove()); cenas = []; barra.innerHTML = ""; semente = 1;
     for (const def of h.cenas(API)){
@@ -265,6 +290,7 @@ function abre(h){
       cenas.push(c); barra.appendChild(document.createElement("i"));
     }
   }
+  R.querySelectorAll("[data-prox]").forEach(b => { if (window.NarniaExiste && !window.NarniaExiste(b.dataset.prox)) b.style.display = "none"; else b.style.display = "" });
   R.classList.add("on"); R.classList.remove("leve"); lentos = 0;
   medida();
   let k = 0; try { k = +localStorage.getItem("agnespad:historia:" + h.id) || 0 } catch(e){}
@@ -277,8 +303,8 @@ function abre(h){
 }
 function fecha(){
   if (!R) return; R.classList.remove("on");
-  if (window.NarniaLista) window.NarniaLista("caspian");
+  if (window.NarniaLista) window.NarniaLista(livroAtual);
 }
-const API = {P, onde, perto, sobre, onomatopeia, tom, sopro, tambor, fecha, proxima: () => { rolo.scrollTo({top: (limites[Math.min(ultimaCena + 1, cenas.length - 1)])*innerHeight, behavior: "smooth"}) }};
+const API = {P, onde, perto, sobre, fala, falas, onomatopeia, tom, sopro, tambor, fecha, proxima: () => { rolo.scrollTo({top: (limites[Math.min(ultimaCena + 1, cenas.length - 1)])*innerHeight, behavior: "smooth"}) }};
 window.NarniaPopup = {abre, fecha, P, API, ir: (k, f = .5) => { rolo.scrollTop = (limites[k] + f*cenas[k].dur)*innerHeight }};
 })();

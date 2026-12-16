@@ -1082,7 +1082,7 @@ window.abreHistoria = function(id){
   if (typeof stopAudio === "function") stopAudio();
   const todos = LIVROS.flatMap(b => b.caps || []);
   const h = todos.find(x => x.id === id) || HISTORIAS[0];
-  if (h.popup && window.NarniaPopup){ window.NarniaPopup.abre(h); return }     /* livro 4: o livro pop-up 3D */
+  if (h.popup && window.NarniaPopup){ const lv = LIVROS.find(b => b.caps && b.caps.includes(h)); window.NarniaPopup.abre(h, lv && lv.id, lv && lv.capaPopup); return }     /* livro 4: o livro pop-up 3D */
   if (hist !== h) monta(h);
   aberto = true; ultimaPag = -1; L.classList.add("on"); L.classList.remove("no-sumario");
   let pg = 0; try{ pg = +localStorage.getItem("agnespad:historia:" + h.id) || 0 }catch(e){}
@@ -1097,6 +1097,7 @@ window.abreHistoria = function(id){
   });
 };
 window.NarniaLista = capitulos;
+window.NarniaExiste = id => LIVROS.some(b => b.caps && b.caps.some(c => c.id === id));
 function fecha(){ aberto = false; if (L) L.classList.remove("on", "no-sumario") }
 window.fechaHistoria = fecha;
 

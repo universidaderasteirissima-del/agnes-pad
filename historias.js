@@ -1030,7 +1030,7 @@ const LIVROS = [
    emblema: `<rect x="46" y="20" width="8" height="70" fill="#d9b25a"/><path d="M36 20 h28 l-6 -14 h-16Z" fill="#d9b25a"/><circle cx="50" cy="12" r="6" fill="#ffe08a"/>${[[20, 30], [78, 44], [28, 70], [72, 80], [50, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join("")}`},
   {id: "cavalo", n: 3, titulo: "O Cavalo e seu Menino", cor: "#8a4a1a", caps: [],
    emblema: `<path d="M30 90 Q28 60 40 44 Q44 26 58 14 L62 4 L66 14 Q80 22 84 40 L78 44 Q70 36 64 40 Q60 56 66 90Z" fill="#f2c94a"/><circle cx="66" cy="24" r="3" fill="#8a4a1a"/><path d="M44 30 q-10 10 -12 26 M48 22 q-12 8 -14 20" stroke="#ffe08a" stroke-width="3" fill="none"/>`},
-  {id: "caspian", n: 4, titulo: "Príncipe Caspian", cor: "#2f4a2a", caps: [], emBreve: true,
+  {id: "caspian", n: 4, titulo: "Príncipe Caspian", cor: "#2f4a2a", caps: [],
    emblema: `<path d="M50 10 L58 34 L52 34 L52 90 L48 90 L48 34 L42 34Z" fill="#d9b25a"/><path d="M30 40 h40 v6 h-40Z" fill="#d9b25a"/><path d="M22 70 q28 -24 56 0" stroke="#ffe08a" stroke-width="3" fill="none"/>`}
 ];
 const lido = id => { try{ return localStorage.getItem("agnespad:lido:" + id) }catch(e){ return null } };
@@ -1082,6 +1082,7 @@ window.abreHistoria = function(id){
   if (typeof stopAudio === "function") stopAudio();
   const todos = LIVROS.flatMap(b => b.caps || []);
   const h = todos.find(x => x.id === id) || HISTORIAS[0];
+  if (h.popup && window.NarniaPopup){ window.NarniaPopup.abre(h); return }     /* livro 4: o livro pop-up 3D */
   if (hist !== h) monta(h);
   aberto = true; ultimaPag = -1; L.classList.add("on"); L.classList.remove("no-sumario");
   let pg = 0; try{ pg = +localStorage.getItem("agnespad:historia:" + h.id) || 0 }catch(e){}
@@ -1095,6 +1096,7 @@ window.abreHistoria = function(id){
     }
   });
 };
+window.NarniaLista = capitulos;
 function fecha(){ aberto = false; if (L) L.classList.remove("on", "no-sumario") }
 window.fechaHistoria = fecha;
 

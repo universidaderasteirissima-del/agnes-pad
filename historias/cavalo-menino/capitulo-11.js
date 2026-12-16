@@ -36,7 +36,7 @@ Object.assign(CENAS, {
   c11aslam: {semente: 1109, fundo: fundo("aslam.jpg", [0, .05, 1, .85], {limiarTraco: 36, tracos: 28000}),
     passos: () => [() => aquarela("#f2c44a", 60, () => brush.rect(0, 0, 900, 900), .3, .3, .1)],
     toque(x, y){ tom(523, .8, "sine", .04); tom(784, 1, "sine", .03, .15); return {fn: brilho(x, y)} }},
-  c11fim: {semente: 1110, fundo: fundo("leao-anda.jpg", [0, 0, 1, 1], {limiarTraco: 40})},
+  c11fim: {semente: 1110, fundo: fundo("leao-anda.jpg", [0, 0, .68, 1], {limiarTraco: 40})},
 });
 
 const C11 = {id: "cavalo11", curto: "O companheiro na névoa", mini: N.peca(`<span class="bicho">🌫️</span>`, {x: 0, y: 0, w: 100, e: "fade", c: "emoji"}),

@@ -43,7 +43,7 @@ const C8 = {id: "cavalo8", curto: "O plano de Rabadash", mini: N.peca(`<span cla
   P("c8saida", ["Quando os três finalmente saíram, as meninas escaparam do esconderijo. Lasaraleen tremia tanto que quase não conseguia andar.", "Mas levou Aravis pelos jardins escuros até o portãozinho do rio."]),
   P("c8rio", ["— Tchau, querida! Boa sorte! — disse Lasaraleen, abraçando a amiga.", "E Aravis saiu pelo portão, atravessou a água rasa do rio e ficou do lado de fora da cidade, debaixo das estrelas."]),
   P("c8corre", ["Ela correu na escuridão em direção aos túmulos dos reis antigos.", "Bri e Huin já tinham sido levados para lá por um criado de Lasaraleen. E o Shasta... será que ainda estava esperando?"]),
-  P("c8fim", fim(["Lá na frente, entre os túmulos escuros, Aravis viu uma sombra se mexer...", "Será que era o Shasta? E será que eles iam conseguir avisar a Arquelândia a tempo?"], "cavalo9", "Continua no capítulo 9... (em breve)")),
+  P("c8fim", fim(["Lá na frente, entre os túmulos escuros, Aravis viu uma sombra se mexer...", "Será que era o Shasta? E será que eles iam conseguir avisar a Arquelândia a tempo?"], "cavalo9")),
 ]};
 N.capitulo(C8, "cavalo");
 })();
